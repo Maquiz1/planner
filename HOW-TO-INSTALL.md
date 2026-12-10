@@ -6,7 +6,8 @@ This takes about 5 minutes, once, on a computer. After that, the planner works i
 
 1. Open **sheets.new** in your browser. This creates a new, empty Google Sheet.
 2. In the menu, click **Extensions ▸ Apps Script**. A new tab opens.
-3. Delete the few lines already there. Paste in the whole of the file **Code.gs**, then click the **Save** icon (💾).
+3. Delete the few lines already there. Open this link: https://raw.githubusercontent.com/Maquiz1/planner/main/Code.gs
+   Select everything (Ctrl+A, or ⌘+A on a Mac), copy it, and paste it into the Apps Script box. Then click the **Save** icon (💾).
 4. In the toolbar, make sure the function box says **setup**, then click **▶ Run**.
 5. Google asks for permission the first time. Click **Review permissions**, choose your account, then **Advanced ▸ Go to (project name) ▸ Allow**. The script only works inside this one spreadsheet.
 6. Wait 2–4 minutes. If a message says *"Run setup again to finish"*, click **▶ Run** once more and it picks up where it stopped.
