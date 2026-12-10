@@ -185,17 +185,25 @@ function setup() {
     notify_('Your planner is already built. (To rebuild it from scratch, which erases everything, run "rebuildPlanner".)');
     return;
   }
+  // Google stops any run at 6 minutes. Pause well before that: stop when the time used plus
+  // twice the slowest part so far would pass 5 minutes, and never start a part after 4 minutes.
   const started = Date.now();
   const steps = buildSteps_();
   let i = Number(props.getProperty('BUILD_STEP') || 0);
+  let slowest = 0;
   while (i < steps.length) {
-    if (Date.now() - started > 270000) {
+    const used = Date.now() - started;
+    if (used > 240000 || used + 2 * slowest > 300000) {
       props.setProperty('BUILD_STEP', String(i));
       notify_('Built ' + i + ' of ' + steps.length + ' parts so far. Please run "setup" again to finish.');
       return;
     }
+    const t0 = Date.now();
     steps[i][1]();
     SpreadsheetApp.flush();
+    const took = Date.now() - t0;
+    slowest = Math.max(slowest, took);
+    Logger.log('Part ' + (i + 1) + ' of ' + steps.length + ' (' + steps[i][0] + '): ' + Math.round(took / 1000) + ' s');
     i++;
     props.setProperty('BUILD_STEP', String(i));
   }
@@ -303,8 +311,9 @@ function gid_(name) { return SS_().getSheetByName(name).getSheetId(); }
 function link_(name, label) { return `=HYPERLINK("#gid=${gid_(name)}","${label}")`; }
 function abbrExpr_(n) { return `CHOOSE(${n},${MABBR.map(m => `"${m}"`).join(',')})`; }
 function notify_(msg) {
+  Logger.log(msg);   // always shown in the Apps Script execution log
   try { SpreadsheetApp.getUi().alert('Life Planner', msg, SpreadsheetApp.getUi().ButtonSet.OK); }
-  catch (e) { SS_().toast(msg, 'Life Planner', 15); Logger.log(msg); }
+  catch (e) { SS_().toast(msg, 'Life Planner', 15); }
 }
 
 function serial_(y, m, d) { return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000; }
