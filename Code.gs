@@ -502,8 +502,10 @@ function bPrepare_() {
   named.push(['L_FREQTABLE', `Lists!$${L_(fi + 2)}$2:$${L_(fi + 3)}$${1 + LIST_ROWS}`]);
   named.push(['L_EXPCAT', 'Budget!$B$40:$B$59'], ['PROJ_NAMES', 'Projects!$B$8:$B$27'],
     ['EVENT_NAMES', 'Events!$B$7:$B$21'], ['TRIP_NAMES', 'Travel!$B$7:$B$21']);
+  // Only remove names that exist: Apps Script reports a failed removeNamedRange later, outside any try/catch.
+  const existing = ss.getNamedRanges().map(r => r.getName());
   named.forEach(n => {
-    try { ss.removeNamedRange(n[0]); } catch (e) { }
+    if (existing.indexOf(n[0]) >= 0) ss.removeNamedRange(n[0]);
     ss.setNamedRange(n[0], ss.getRange(n[1]));
   });
   PropertiesService.getDocumentProperties().setProperty('CUR_APPLIED', CONFIG.CURRENCY);

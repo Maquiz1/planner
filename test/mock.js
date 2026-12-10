@@ -7,7 +7,8 @@ const path = require('path');
 
 const errors = [];
 const warnings = [];
-function fail(msg) { throw new Error(msg); }
+// Every API error is recorded, even if the script catches it: real Apps Script can report it later, outside the try/catch.
+function fail(msg) { errors.push('API error: ' + msg); throw new Error(msg); }
 
 function colToNum(s) { let n = 0; for (const ch of s) n = n * 26 + (ch.charCodeAt(0) - 64); return n; }
 function numToCol(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -204,7 +205,7 @@ const SSAPI = strict({
   getRangeByName: n => { const i = SSDATA.named[n]; if (!i) return null; return range(i.s, i.r, i.c, i.nr, i.nc); },
   getRange: a1 => { const m = /^(?:'([^']+)'|([^!]+))!(.+)$/.exec(a1); if (!m) fail('getRange needs sheet: ' + a1); const s = SSDATA.sheets.find(x => x.name === (m[1] || m[2])); if (!s) fail('no sheet ' + a1); return api(s).getRange(m[3]); },
   toast: (m) => { console.log('[toast]', m); },
-  getNamedRanges: () => [],
+  getNamedRanges: () => Object.keys(SSDATA.named).map(n => ({ getName: () => n })),
   getName: () => SSDATA.title || 'Untitled spreadsheet', rename: n => { SSDATA.title = n; },
 }, 'Spreadsheet');
 
