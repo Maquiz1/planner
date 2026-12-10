@@ -333,6 +333,7 @@ function prep_(name, rows, widths) {
   sh.getCharts().forEach(c => sh.removeChart(c));
   sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(p => p.remove());
   sh.clearConditionalFormatRules();
+  sh.showColumns(1, sh.getMaxColumns());
   sh.setFrozenRows(0);
   sh.setFrozenColumns(0);
   setGrid_(sh, rows, cols);
@@ -460,7 +461,8 @@ function cfScale_(sh, a1, maxColor) {
 function applyCF_(sh) { sh.setConditionalFormatRules(CF_[sh.getName()] || []); }
 
 function chart_(sh, type, ranges, row, col, w, h, opts) {
-  let b = sh.newChart().setChartType(type);
+  // SHOW_BOTH: charts keep working when their helper columns are hidden
+  let b = sh.newChart().setChartType(type).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
   ranges.forEach(a1 => { b = b.addRange(sh.getRange(a1)); });
   b = b.setPosition(row, col, 0, 0)
     .setOption('width', w).setOption('height', h)
@@ -2130,6 +2132,7 @@ function bDashboard_() {
   sh.getRange('V7:X18').setValues(mo.map(x => [x[0], '', '']));
   sh.getRange('W7:X18').setFormulas(mo.map(x => [x[1], x[2]]));
   sh.getRange('R7:AF37').setFontSize(8).setFontColor(C.faint);
+  sh.hideColumns(18, 15);   // R:AF hold helper data for the charts and lists; hidden so the page stays clean
   sh.getRange('B51:P51').merge().setValue('Charts').setFontWeight('bold').setFontColor(C.muted).setFontSize(9);
   chart_(sh, Charts.ChartType.LINE, ['R7:S37'], 52, 2, 298, 230,
     { title: 'Habits, day by day', colors: [P.rose.s], lineWidth: 3, vAxis: { format: 'percent', viewWindow: { min: 0, max: 1 }, gridlines: { color: '#EEEEEE' } } });

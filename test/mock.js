@@ -78,6 +78,8 @@ function api(s) { // Sheet API wrapper
     setHiddenGridlines: b => { s.gridlinesHidden = b; return P; },
     setTabColor: c => { s.tab = c; return P; },
     hideSheet: () => { s.hidden = true; return P; },
+    hideColumns: (c, n) => { if (c < 1 || c + (n || 1) - 1 > s.cols) fail(`${s.name}: hideColumns ${c}+${n} outside grid`); s.hiddenCols = (s.hiddenCols || []).concat([[c, n || 1]]); },
+    showColumns: (c, n) => { if (c < 1 || c + (n || 1) - 1 > s.cols) fail(`${s.name}: showColumns ${c}+${n} outside grid`); s.hiddenCols = []; },
     showSheet: () => { s.hidden = false; return P; },
     activate: () => P,
     getCharts: () => s.charts.slice(), removeChart: c => { s.charts = s.charts.filter(x => x !== c); },
@@ -171,6 +173,7 @@ function chartBuilder(s) {
     setPosition: (r, c, ox, oy) => { if (r > s.rows || c > s.cols) fail(`${s.name}: chart anchor ${r},${c} outside grid`); ch.pos = [r, c, ox, oy]; return B; },
     setOption: (k, v) => { ch.opts[k] = v; return B; },
     setTransposeRowsAndColumns: () => B, setNumHeaders: () => B,
+    setHiddenDimensionStrategy: v => { if (!v) fail('hidden dimension strategy undefined'); ch.hidden = v; return B; },
     build: () => { if (!ch.type || !ch.ranges.length || !ch.pos) fail(`${s.name}: incomplete chart`); return ch; },
   };
   const B = strict(o, 'EmbeddedChartBuilder');
@@ -264,7 +267,7 @@ const ctx = {
     ProtectionType: { RANGE: 'RANGE', SHEET: 'SHEET' }, BorderStyle: { SOLID: 'SOLID', SOLID_THICK: 'SOLID_THICK', SOLID_MEDIUM: 'SOLID_MEDIUM', DOTTED: 'DOTTED' },
     WrapStrategy: { CLIP: 'CLIP', OVERFLOW: 'OVERFLOW', WRAP: 'WRAP' },
   }, 'SpreadsheetApp'),
-  Charts: { ChartType: { PIE: 'PIE', LINE: 'LINE', COLUMN: 'COLUMN', BAR: 'BAR', AREA: 'AREA' } },
+  Charts: { ChartType: { PIE: 'PIE', LINE: 'LINE', COLUMN: 'COLUMN', BAR: 'BAR', AREA: 'AREA' }, ChartHiddenDimensionStrategy: { SHOW_BOTH: 'SHOW_BOTH', IGNORE_BOTH: 'IGNORE_BOTH', IGNORE_ROWS: 'IGNORE_ROWS', IGNORE_COLUMNS: 'IGNORE_COLUMNS' } },
   PropertiesService: { getDocumentProperties: () => strict({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { if (String(v).length > 9000) fail('property too big'); props[k] = String(v); }, deleteProperty: k => { delete props[k]; } }, 'Properties') },
   Utilities: { formatDate: (d, tz, f) => process.env.MOCK_TODAY || '2026-12-10' },
   Logger: { log: m => console.log('[log]', m) },
