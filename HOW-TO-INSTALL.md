@@ -9,7 +9,9 @@ This takes about 5 minutes, once, on a computer. After that, the planner works i
 3. Delete the few lines already there. Open this link: https://raw.githubusercontent.com/Maquiz1/planner/main/Code.gs
    Select everything (Ctrl+A, or ⌘+A on a Mac), copy it, and paste it into the Apps Script box. Then click the **Save** icon (💾).
 4. In the toolbar, look at the box next to **▶ Run**. It must say **setup** (if it says *onOpen*, click it and choose **setup**). Then click **▶ Run**. You don't need the blue **Deploy** button.
-5. Google asks for permission the first time. Click **Review permissions**, choose your account, then **Advanced ▸ Go to (project name) ▸ Allow**. The script only works inside this one spreadsheet.
+5. Google asks for permission the first time. Click **Review permissions** and choose your account.
+   - A warning says **"Google hasn't verified this app"**. This is normal for a personal script. Click **Go to … (unsafe)** (you may need to click **Advanced** first).
+   - On the next screen, tick **Select all**, then click **Continue**. The planner can only use this one spreadsheet, and the second permission is for its pop-up messages and menu.
 6. Wait 2–4 minutes. If a message says *"Run setup again to finish"*, click **▶ Run** once more and it picks up where it stopped.
 7. Go back to the spreadsheet tab and **reload the page**. The file is now called *Life Planner 2027* and has a **Planner** menu.
 
