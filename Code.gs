@@ -4,7 +4,7 @@
  *  HOW TO INSTALL (on a computer, once):
  *    1. Create a new, empty Google Sheet (sheets.new).
  *    2. Extensions ▸ Apps Script. Delete what is there, paste this whole file, click Save.
- *    3. In the toolbar choose the function "setup" and click Run. Allow the permissions.
+ *    3. Check the box next to "Run" says "setup" (not onOpen), click Run. Allow the permissions.
  *    4. Wait 2–4 minutes. If a message says "Run setup again", just run it again — it continues.
  *    5. Go back to the sheet and reload the page. You will see a "Planner" menu.
  *
@@ -175,21 +175,7 @@ const CALC_NAMES = ['DASH_M', 'DASH_START', 'DASH_END', 'WSTYPE', 'HSHEET', 'TOD
 
 /* ───────────────────────────── Menu & entry points ───────────────────────────── */
 
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Planner')
-    .addItem('Go to Dashboard', 'goDashboard')
-    .addItem('Go to today (Day)', 'goDay')
-    .addItem('Go to this month’s habits', 'goHabits')
-    .addSeparator()
-    .addItem('Apply currency from Start Here', 'applyCurrency')
-    .addItem('Untick morning & evening routines', 'resetRoutines')
-    .addItem('Remove ticked groceries', 'clearGroceries')
-    .addItem('Clear example data', 'clearExamples')
-    .addSeparator()
-    .addItem('Build / finish building the planner', 'setup')
-    .addToUi();
-}
-
+/** Run this one. (It is the first function, so the Run box picks it by default.) */
 function setup() {
   const props = PropertiesService.getDocumentProperties();
   if (props.getProperty('PLANNER_BUILT') === 'yes') {
@@ -215,6 +201,21 @@ function setup() {
   const ss = SS_();
   ss.setActiveSheet(ss.getSheetByName('Start Here'));
   notify_('Your Life Planner is ready! Reload the page to see the Planner menu. Start with the "Start Here" tab.');
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Planner')
+    .addItem('Go to Dashboard', 'goDashboard')
+    .addItem('Go to today (Day)', 'goDay')
+    .addItem('Go to this month’s habits', 'goHabits')
+    .addSeparator()
+    .addItem('Apply currency from Start Here', 'applyCurrency')
+    .addItem('Untick morning & evening routines', 'resetRoutines')
+    .addItem('Remove ticked groceries', 'clearGroceries')
+    .addItem('Clear example data', 'clearExamples')
+    .addSeparator()
+    .addItem('Build / finish building the planner', 'setup')
+    .addToUi();
 }
 
 function rebuildPlanner() {
