@@ -1,3 +1,6 @@
+/**
+ * @OnlyCurrentDoc  Limits permissions to this one spreadsheet. The script never touches your other files.
+ */
 /****************************************************************************************
  *  LIFE PLANNER — Google Sheets builder
  *
