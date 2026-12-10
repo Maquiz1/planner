@@ -1,3 +1,7 @@
 node_modules/
 *.log
 .DS_Store
+
+# Client brief and reference videos: kept locally, not in the repo
+*.docx
+*.mp4
