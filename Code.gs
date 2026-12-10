@@ -182,7 +182,7 @@ const CALC_NAMES = ['DASH_M', 'DASH_START', 'DASH_END', 'WSTYPE', 'HSHEET', 'TOD
 function setup() {
   const props = PropertiesService.getDocumentProperties();
   if (props.getProperty('PLANNER_BUILT') === 'yes') {
-    notify_('Your planner is already built. (To rebuild it from scratch, which erases everything, run "rebuildPlanner".)');
+    notify_('Your planner is already built. (To rebuild it from scratch, which erases everything, run "rebuildPlanner".)', true);
     return;
   }
   // Google stops any run at 6 minutes. Pause well before that: stop when the time used plus
@@ -195,7 +195,7 @@ function setup() {
     const used = Date.now() - started;
     if (used > 240000 || used + 2 * slowest > 300000) {
       props.setProperty('BUILD_STEP', String(i));
-      notify_('Built ' + i + ' of ' + steps.length + ' parts so far. Please run "setup" again to finish.');
+      notify_('Built ' + i + ' of ' + steps.length + ' parts so far. Please run "setup" again to finish.', true);
       return;
     }
     const t0 = Date.now();
@@ -211,7 +211,7 @@ function setup() {
   props.deleteProperty('BUILD_STEP');
   const ss = SS_();
   ss.setActiveSheet(ss.getSheetByName('Start Here'));
-  notify_('Your Life Planner is ready! Reload the page to see the Planner menu. Start with the "Start Here" tab.');
+  notify_('Your Life Planner is ready! Reload the page to see the Planner menu. Start with the "Start Here" tab.', true);
 }
 
 function onOpen() {
@@ -310,10 +310,15 @@ function A_(r, c) { return L_(c) + r; }
 function gid_(name) { return SS_().getSheetByName(name).getSheetId(); }
 function link_(name, label) { return `=HYPERLINK("#gid=${gid_(name)}","${label}")`; }
 function abbrExpr_(n) { return `CHOOSE(${n},${MABBR.map(m => `"${m}"`).join(',')})`; }
-function notify_(msg) {
+/* quiet = true: a small pop-up in the corner of the spreadsheet (toast) instead of a dialog.
+   Used by setup, which runs from the Apps Script editor: a dialog would make the script wait
+   until someone clicks OK in the spreadsheet tab. */
+function notify_(msg, quiet) {
   Logger.log(msg);   // always shown in the Apps Script execution log
-  try { SpreadsheetApp.getUi().alert('Life Planner', msg, SpreadsheetApp.getUi().ButtonSet.OK); }
-  catch (e) { SS_().toast(msg, 'Life Planner', 15); }
+  if (!quiet) {
+    try { SpreadsheetApp.getUi().alert('Life Planner', msg, SpreadsheetApp.getUi().ButtonSet.OK); return; } catch (e) { }
+  }
+  SS_().toast(msg, 'Life Planner', 30);
 }
 
 function serial_(y, m, d) { return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000; }
