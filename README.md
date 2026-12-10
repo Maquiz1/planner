@@ -2,6 +2,8 @@
 
 `Code.gs` is a Google Apps Script that builds the whole planner (45 tabs, ~9,600 formulas, 36 charts) inside an empty Google Sheet. Install steps for the end user are in [HOW-TO-INSTALL.md](HOW-TO-INSTALL.md).
 
+**Get the script:** https://raw.githubusercontent.com/Maquiz1/planner/main/Code.gs. It opens as plain text: select all, copy, and paste into Extensions ▸ Apps Script. The link always serves the latest version on `main`.
+
 The built workbook runs on formulas only (no script needed afterwards), so it works in the Google Sheets mobile apps. The script adds an optional **Planner** menu on desktop.
 
 ## Architecture
